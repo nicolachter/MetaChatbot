@@ -1,4 +1,4 @@
-# MetaChatbot 🤖
+# MetaChatbot 
 
 MetaChatbot is an AI-powered multi-platform chatbot system built with ASP.NET Core.
 
@@ -9,7 +9,7 @@ It connects businesses to customers across:
 
 ---
 
-## 🚀 Features
+## Features
 
 - AI-powered responses using Mistral / Ollama
 - Product recommendation engine using embeddings
@@ -21,7 +21,7 @@ It connects businesses to customers across:
 
 ---
 
-## 🧠 Tech Stack
+## Tech Stack
 
 - ASP.NET Core (C#)
 - MongoDB
@@ -33,7 +33,7 @@ It connects businesses to customers across:
 
 ---
 
-## 📦 Status
+## Status
 
 This project is under active development.
 
