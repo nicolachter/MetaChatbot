@@ -1,0 +1,116 @@
+@model MetaChatbot.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+    var message = TempData["RegistrationSuccessMessage"] as string;
+    ViewData["ShowSidebar"] = false;
+}
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark" id="successModalLabel">Registration Successful</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-dark">
+                    @message
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var successModal = new bootstrap.Modal(document.getElementById('successModal'), {
+            backdrop: true,
+            keyboard: true
+        });
+        successModal.show();
+    </script>
+}
+
+
+
+<style>
+    .login-wrapper {
+        max-width: 400px;
+        width: 100%;
+        margin: 40px auto;
+        padding: 15px;
+        background: rgba(248, 249, 250, 0.1); /* semi-transparent */
+        border-radius: 8px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .login-card {
+        width: 100%;
+        padding: 30px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+
+        .login-card h2 {
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+</style>
+
+<div class="login-wrapper">
+    <div class="login-card">
+        <h2 class="text-center">Login</h2>
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="alert alert-danger" role="alert">
+                @foreach (var error in ViewData.ModelState[string.Empty].Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <form method="post" novalidate action="/login">
+            @Html.AntiForgeryToken()
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" placeholder="Enter your email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" type="password" class="form-control" placeholder="Enter your password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+
+        <p class="mt-3 text-center text-dark">
+            Don't have an account? <a href="/register">Register here</a>
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const alertBox = document.querySelector(".alert-danger");
+            if (alertBox) {
+                alertBox.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+
+            const emailInput = document.querySelector("input[name='Email']");
+            if (emailInput) {
+                emailInput.focus();
+            }
+        });
+    </script>
+}
+

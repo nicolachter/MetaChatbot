@@ -1,0 +1,396 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+
+    var isLoginPage = string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase)
+                      && string.Equals(currentAction, "Login", StringComparison.OrdinalIgnoreCase);
+
+    var isRegisterPage = string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase)
+                         && string.Equals(currentAction, "Register", StringComparison.OrdinalIgnoreCase);
+
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@(ViewData["Title"] ?? "Lachter Softwares Solutions")</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+        --primary-color: #0066ff;
+        --text-light: #ffffff;
+        --glass-bg: rgba(255, 255, 255, 0.1);
+        --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        background: url('/images/homewallpaper.jpg') no-repeat center center fixed;
+        background-size: cover;
+        color: white;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .top-bar {
+        backdrop-filter: blur(10px);
+        background-color: var(--glass-bg);
+        border-bottom: 1px solid var(--glass-border);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        padding: 0.75rem 2rem;
+    }
+
+    .top-bar a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .top-bar a:hover {
+        color: #ddd;
+    }
+
+    .icon-tick::before {
+        content: "\2714";
+        margin-right: 0.4em;
+    }
+
+    .icon-message::before {
+        content: "\1F4AC";
+        margin-right: 0.4em;
+    }
+
+    .icon-sparkles::before {
+        content: "\2728";
+        margin-right: 0.4em;
+    }
+
+    .icon-training::before {
+        content: "\1F393";
+        margin-right: 0.4em;
+    }
+
+    .content-wrapper {
+        padding: 40px;
+        max-width: 900px;
+        width: 100%;
+        margin: 120px auto 40px;
+        background-color: rgba(0, 0, 0, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    }
+
+    .login-wrapper {
+        max-width: 400px;
+        padding: 30px;
+        margin: auto;
+        background-color: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    main.flex-grow-1 {
+        flex-grow: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 100px;
+        padding-bottom: 40px;
+    }
+
+    footer {
+        text-align: center;
+        padding: 1rem 0;
+        background-color: var(--glass-bg);
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .footer-container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+
+    .whatsapp-float,
+    .chatbot-float {
+        position: fixed;
+        z-index: 9999;
+        right: 20px;
+    }
+
+    .whatsapp-float {
+        bottom: 20px;
+    }
+
+    .chatbot-float {
+        bottom: 100px;
+    }
+
+    .whatsapp-float img,
+    .chatbot-float img {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+        .chatbot-modal .modal-dialog {
+            position: fixed;
+            right: 100px; /* increase this value for more leftward shift */
+            bottom: 20px;
+            margin: 0;
+            width: 400px;
+            max-width: 90%;
+            transform: translateX(-10px); /* optional fine-tuning */
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease, right 0.4s ease, bottom 0.4s ease;
+            z-index: 1055;
+        }
+
+
+    .chatbot-modal.show .modal-dialog {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    .chatbot-modal .modal-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        border-radius: 16px;
+        background-color: #111;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .chatbot-modal .modal-header {
+        background-color: #202c33;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 10px 16px;
+    }
+
+    .chatbot-modal .modal-body {
+        flex-grow: 1;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .chatbot-modal iframe,
+    .chatbot-modal .chat-box {
+        flex-grow: 1;
+        width: 100%;
+        border: none;
+        background-color: #111;
+    }
+
+    /* Smaller screens: center modal at bottom */
+        @@media (max-width: 768px) {
+            .chatbot-modal .modal-dialog {
+                left: 50%;
+                bottom:200px; /* bring it closer to bottom */
+                right: auto;
+                transform: translateX(-50%) !important;
+                width: 95%;
+                max-width: 95%;
+                max-height: 80vh; /* limit max height to 80% viewport height */
+            }
+
+            .chatbot-modal .modal-content {
+                max-height: 80vh; /* same max height for content */
+                display: flex;
+                flex-direction: column;
+            }
+
+            .chatbot-modal .modal-body {
+                max-height: calc(80vh - 56px); /* subtract header height approx */
+                overflow-y: auto; /* enable scrolling inside modal body */
+                padding: 0;
+                flex-grow: 1;
+            }
+
+            .chatbot-modal iframe {
+                height: 100%; /* fill modal body */
+                min-height: 300px; /* optional: minimum height */
+                width: 100%;
+                border: none;
+            }
+        }
+
+</style>
+
+</head>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<body data-company-id="@ViewData["683c302d8e74979b6ab9d48d"]= " 683c302d8e74979b6ab9d48d">
+
+    <!-- Top Navigation -->
+    <div class="top-bar d-flex justify-content-between align-items-center px-4 py-2 position-fixed top-0 w-100">
+        <div class="left-links">
+            <a href="/">
+                <img src="/images/Logo top white.png"
+                     alt="Lachter Software Solutions"
+                     style="height: 40px; margin: 0; padding: 0;"
+                     class="m-0 p-0 align-middle" />
+
+            </a>
+        </div>
+
+        <div class="right-links">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a href="/dashboard" class="ms-3">Dashboard</a>
+                <a href="/logout" class="ms-3">Logout</a>
+            }
+            else
+            {
+                if (!isLoginPage)
+                {
+                    <a href="/login" class="ms-3">Login</a>
+                }
+
+                if (!isRegisterPage)
+                {
+                    <a href="/register" class="ms-3">Sign Up</a>
+                }
+            }
+        </div>
+    </div>
+
+    <!-- Main Body -->
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-5 text-white bg-dark">
+        <div class="footer-container">
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-5 g-4">
+                <div class="col">
+                <div class="text-center my-3">
+                    <a href="/">
+                            <img src="/images/Logo With Writing.png" alt="Lachter Software Solutions" style="height: 150px;" />
+                    </a>
+                </div>
+                </div>
+
+                <div class="col">
+                    <h5>Lachter Softwares</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/" class="text-white-50 text-decoration-none">Home</a></li>
+                        <li><a href="/about" class="text-white-50 text-decoration-none">About Us</a></li>
+                        <li><a href="/contact" class="text-white-50 text-decoration-none">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h5>Product</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/features" class="text-white-50 text-decoration-none">Features</a></li>
+                        <li><a href="/pricing" class="text-white-50 text-decoration-none">Pricing</a></li>
+                        <li><a href="/integrations" class="text-white-50 text-decoration-none">Integrations</a></li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h5>Resources</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/Docs" class="text-white-50 text-decoration-none">Docs</a></li>
+                        <li><a href="/faq" class="text-white-50 text-decoration-none">FAQ</a></li>
+                        <li><a href="/TermOfService" class="text-white-50 text-decoration-none">Term of Service</a></li>
+                        <li><a href="/Privacy" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h5>Follow Us</h5>
+                    <a href="https://www.facebook.com/profile.php?id=61575719415107" class="text-white-50 me-3 text-decoration-none">Facebook</a>
+                    <a href="https://www.instagram.com/lachter_softwareil/" class="text-white-50 text-decoration-none">Instagram</a>
+                </div>
+            </div>
+            <div class="text-center mt-4 text-white-50">
+                © @DateTime.Now.Year Lachter Softwares. All rights reserved.
+            </div>
+        </div>
+    </footer>
+    <!-- Chatbot Modal -->
+    <div class="modal fade chatbot-modal" id="chatbotModal" tabindex="-1" aria-labelledby="chatbotModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="chatbotModalLabel">Lachter Chatbot</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <iframe id="chatbotIframe" src="" width="100%" height="400px" style="border:none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+
+    <a href="https://wa.me/972546690053?text=%D7%94%D7%99%D7%99%2C%20%D7%90%D7%A0%D7%99%20%D7%9E%D7%A2%D7%95%D7%A0%D7%99%D7%99%D7%9F%20%D7%91%D7%A9%D7%99%D7%A8%D7%95%D7%AA%D7%99%D7%9D%20%D7%A9%D7%9C%D7%9B%D7%9D"
+       class="whatsapp-float"
+       target="_blank"
+       title="Chat with us on WhatsApp">
+        <img src="/images/whatsapp-icon.png" alt="WhatsApp" />
+    </a>
+    <a href="javascript:void(0);" class="chatbot-float" id="openChatbot" title="Chat with our bot">
+        <img src="/images/Lachter-Softwares1Logo.png" alt="Chatbot" />
+    </a>
+
+
+
+
+</body>
+</html>
+<script>
+    document.getElementById("openChatbot").addEventListener("click", function () {
+        const companyId = document.body.getAttribute("data-company-id");
+        if (companyId) {
+            // Set iframe source
+            const iframe = document.getElementById("chatbotIframe");
+            iframe.src = `/Chat/${companyId}`;
+
+            // Open Bootstrap modal
+            const modal = new bootstrap.Modal(document.getElementById('chatbotModal'));
+            modal.show();
+        } else {
+            alert("Company ID not set");
+        }
+    });
+
+    const modal = document.querySelector('.chatbot-modal');
+
+    function openModal() {
+        modal.classList.add('show');
+        modal.style.display = 'block';
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300); // wait for animation to complete
+    }
+
+</script>
+
+

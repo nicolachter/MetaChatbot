@@ -1,0 +1,89 @@
+﻿@model MetaChatbot.ViewModels.ContactFormModel
+
+@{
+    ViewData["Title"] = "Contact";
+    Layout = "_Layout";
+    ViewData["ShowSidebar"] = false;
+}
+
+
+<style>
+    /* Override top margin for content-wrapper */
+    .content-wrapper {
+        margin: 40px auto 40px;
+    }
+
+    .social-link {
+        display: inline-flex;
+        align-items: center;
+        text-decoration: none;
+        margin-right: 1rem;
+    }
+
+    .social-icon {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        margin-right: 6px;
+    }
+
+
+
+</style>
+
+<div class="content-wrapper">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-center mb-4">Contact Us</h1>
+        <p class="text-center text-secondary mb-5">
+            Have questions or need assistance? Fill out the form below or reach us via our contact details.
+        </p>
+
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <form action="/contact" method="post">
+                    <div class="mb-3">
+                        <label for="Name" class="form-label">Name</label>
+                        <input type="text" class="form-control" id="Name" name="Name" required placeholder="Your Name" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="Email" name="Email" required placeholder="your@email.com" />
+                    </div>
+                    <div class="mb-4">
+                        <label for="PhoneNumber" class="form-label">Phone (optional)</label>
+                        <input type="tel" class="form-control" id="PhoneNumber" name="PhoneNumber" placeholder="+972-54-123-4567" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="Message" class="form-label">Message</label>
+                        <textarea class="form-control" id="Message" name="Message" rows="5" required placeholder="How can we help you?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+
+            </div>
+
+            <div class="col-lg-6">
+                <h5 class="mb-3">Our Contact Details</h5>
+                <ul class="list-unstyled">
+                    <li><strong>Email:</strong> <a href="mailto:info@lachter.com" class="text-decoration-none">lachtersolutions@gmail.com</a></li>
+                    <li><strong>Phone:</strong> <a href="tel:+972548937937" class="text-decoration-none">+972-54-893-7937</a></li>
+                    <li><strong>Address:</strong> 123 Startup St, Tel Aviv, Israel</li>
+                </ul>
+                <h5 class="mt-4 mb-3">Connect with Us</h5>
+
+                <a href="https://wa.me/972546690053" class="social-link">
+                    <img src="/images/whatsapp-icon.png" alt="WhatsApp" class="social-icon" /> WhatsApp
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=61575719415107" class="social-link">
+                    <img src="/images/facebook-icon.png" alt="Facebook" class="social-icon" /> Facebook
+                </a>
+                <a href="https://www.instagram.com/lachter_softwareil/" class="social-link">
+                    <img src="/images/instagram-icon.png" alt="Instagram" class="social-icon" /> Instagram
+                </a>
+
+
+
+            </div>
+        </div>
+    </div>
+</div>

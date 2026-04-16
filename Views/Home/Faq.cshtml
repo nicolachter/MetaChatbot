@@ -1,0 +1,57 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "FAQ";
+    ViewData["ShowSidebar"] = false;
+}
+
+<script src="/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+<div class="container py-5 text-light">
+    <h1 class="mb-4 text-center">Frequently Asked Questions</h1>
+
+    <div class="accordion" id="faqAccordion">
+        @{
+            var faqs = new[]
+            {
+        new { Question = "How is pricing calculated?", Answer = "Pricing is based on the total number of messages sent by users. You only pay for actual usage, not monthly subscriptions." },
+        new { Question = "Can I integrate with WhatsApp and Instagram?", Answer = "Yes, integration with Instagram is available. WhatsApp support is built using the official WhatsApp Cloud API." },
+        new { Question = "How do I get started?", Answer = "Sign up, connect your desired channels, and start chatting with your users. Full onboarding is provided." },
+        new { Question = "Do I need to install anything?", Answer = "No installations are needed if you're using our cloud-based system. For self-hosting, basic setup is required." },
+        new { Question = "Can I host this on my own server?", Answer = "Yes. MetaChatbot supports self-hosted deployment with MongoDB and ASP.NET Core backend." },
+        new { Question = "What messaging platforms are supported?", Answer = "Currently supported platforms include WhatsApp, Instagram, Messenger (coming soon), and basic web chat." },
+        new { Question = "Can I see all messages from all platforms in one place?", Answer = "Yes. Our unified dashboard shows messages from WhatsApp, Instagram, and Messenger in a single interface." },
+        new { Question = "Is AI included in the chatbot?", Answer = "Yes, you can use local AI models like Mistral or remote APIs to power chatbot responses." },
+        new { Question = "What AI models are supported?", Answer = "We support both local models via Ollama (like Mistral) and cloud APIs for GPT-based models." },
+        new { Question = "Can I connect a product catalog?", Answer = "Yes, you can upload an Excel file with products. MetaChatbot will recommend relevant items based on user messages." },
+        new { Question = "How does message matching work?", Answer = "We compute embeddings of messages and products using a local model to match relevant items for recommendation." },
+        new { Question = "Can I translate messages between languages?", Answer = "Yes, messages can be automatically translated before being sent to the AI and translated back before reply." },
+        new { Question = "How do I manage users and authentication?", Answer = "Each company has its own login system, and user sessions are securely managed using MongoDB." },
+        new { Question = "Can I switch between local and remote AI?", Answer = "Yes, you can configure MetaChatbot to use either a local Ollama model or a remote API like Mistral." },
+        new { Question = "Do you support audio or image input?", Answer = "Yes. MetaChatbot can use Vosk for speech-to-text and Tesseract OCR for text in images." },
+        };
+
+            int index = 1;
+            foreach (var faq in faqs)
+            {
+                var headingId = $"faqHeading{index}";
+                var collapseId = $"faqCollapse{index}";
+                <div class="accordion-item bg-dark border-secondary">
+                    <h2 class="accordion-header" id="@headingId">
+                        <button class="accordion-button bg-dark text-light collapsed" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#@collapseId"
+                                aria-expanded="false" aria-controls="@collapseId">
+                            <strong>Q:&nbsp;</strong>@faq.Question
+                        </button>
+                    </h2>
+                    <div id="@collapseId" class="accordion-collapse collapse"
+                         aria-labelledby="@headingId" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-white" style="background-color: #2a2a2a;">
+                            <strong>A:&nbsp;</strong>@faq.Answer
+                        </div>
+                    </div>
+                </div>
+                index++;
+            }
+        }
+    </div>
+</div>

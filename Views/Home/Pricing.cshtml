@@ -1,0 +1,114 @@
+﻿@model MetaChatbot.ViewModels.PricingModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Pricing";
+    ViewData["ShowSidebar"] = false;
+}
+
+<div class="content-wrapper text-white">
+
+    <h1 class="mb-4" style="font-weight: 700; font-size: 2.5rem; text-align:center;">
+        Pricing Plans
+    </h1>
+
+    <!-- New explanation on user-based pricing -->
+   <p class="text-center mb-4" style="font-weight: 500; color: #aaddff; max-width: 700px; margin-left: auto; margin-right: auto; font-size: 1.1rem;">
+    Our pricing is based on the total number of <strong>messages sent by users</strong> to your chatbot. 
+    This usage-based model ensures you only pay for actual interaction volume, making it flexible and aligned with how much your chatbot is used.
+    Whether your users send a few messages or many, you’re charged based on real activity.
+</p>
+
+    <!-- Discount summary -->
+    <p class="text-center mb-5" style="font-weight: 500; color: #aaddff; max-width: 600px; margin-left: auto; margin-right: auto;">
+        To celebrate the launch of our company, enjoy special discounts on all plans:<br />
+        <strong>Basic:</strong> 10% off, <strong>Standard:</strong> 15% off, <strong>Premium:</strong> 20% off.
+    </p>
+
+
+    <div class="row g-4 justify-content-center">
+        @foreach (var plan in new[] { Model.Basic, Model.Standard, Model.Premium })
+        {
+            var discountPercent = 0;
+            if (plan.Name == "Basic") discountPercent = 10;
+            else if (plan.Name == "Standard") discountPercent = 15;
+            else if (plan.Name == "Premium") discountPercent = 20;
+
+            var discountedPrice = plan.Price;
+            if (discountPercent > 0)
+            {
+                discountedPrice = plan.Price * (100 - discountPercent) / 100;
+            }
+
+            <div class="col-12 col-md-4 d-flex align-items-stretch">
+                <div class="p-4 rounded-3 w-100" style="background: rgba(0, 102, 255, 0.15); border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 0 15px rgba(0,102,255,0.3); display: flex; flex-direction: column;">
+                    <h2 class="mb-3" style="font-weight: 700;">@plan.Name</h2>
+                    <p style="color: #cce6ff; margin-bottom: 1rem;">@plan.Description</p>
+
+                    @if (discountPercent > 0)
+                    {
+                        <div class="mb-3">
+                            <span style="text-decoration: line-through; color: #bbb;">$@plan.Price</span>
+                            <span class="display-5 fw-bold ms-2" style="color: #00ff00;">$@discountedPrice.ToString("0.00")</span>
+                            <span class="badge bg-success ms-2">-@discountPercent%</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="display-5 fw-bold mb-3">$@plan.Price</div>
+                    }
+
+                    <ul class="mb-4" style="list-style: none; padding-left: 0; flex-grow: 1;">
+                        <li class="mb-2"><span class="icon-tick"></span>@plan.Messages User Messages</li>
+                        <li class="mb-2"><span class="icon-message"></span>AI-powered Replies</li>
+                        <li class="mb-2"><span class="icon-sparkles"></span>Translations Included</li>
+                        <li><span class="icon-training"></span>Appointment scheduler</li>
+                    </ul>
+                    <button class="btn btn-primary w-100 mt-auto" style="background-color: var(--primary-color); border:none;">
+                        Choose @plan.Name
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Estimator with slider -->
+    <label for="messageCount" class="form-label">How many user messages?</label>
+    <input type="range" class="form-range" min="500" max="50000" step="500" id="messageCount" name="messageCount" value="2500"
+           oninput="updateSliderValue(this.value); calcPrice();" />
+
+    <div class="d-flex justify-content-between small text-light mb-2">
+        <span>500</span>
+        <span>50,000</span>
+    </div>
+
+    <p style="font-size: 1.5rem;">Selected messages: 
+    <span id="sliderValue" style="font-size: 2rem; font-weight: 600;">1000</span>
+    </p>
+
+    <p style="font-size: 1.5rem;" class="mt-3">Estimated Price: 
+        <span id="estimatedPrice" style="font-size: 2.2rem; font-weight: bold;">$0.00</span>
+    </p>
+
+
+</div>
+
+@section Scripts {
+<script>
+    function updateSliderValue(val) {
+        document.getElementById('sliderValue').textContent = val;
+    }
+
+    function calcPrice() {
+        const messages = parseInt(document.getElementById("messageCount").value) || 0;
+        const costPerMsg = 0.02641; // raw cost per user message in USD
+        const price = messages * costPerMsg * 4; // 300% margin = 4x cost
+        document.getElementById("estimatedPrice").textContent = "$" + price.toFixed(2);
+    }
+
+    window.onload = () => {
+        const slider = document.getElementById('messageCount');
+        updateSliderValue(slider.value);
+        calcPrice();
+    }
+</script>
+}

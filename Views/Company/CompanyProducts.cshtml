@@ -1,0 +1,628 @@
+﻿@model MetaChatbot.ViewModels.CompanyWithProductsViewModel
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Company Products";
+}
+
+<style>
+    html {
+        scroll-behavior: smooth;
+        background-color: #121212;
+        color: #e0e0e0;
+        scroll-padding-top: 50px;
+    }
+
+    .nav-link {
+        color: #bbb;
+        transition: color 0.2s ease;
+    }
+
+        .nav-link:hover {
+            color: #0dcaf0;
+        }
+
+        .nav-link.active {
+            font-weight: bold;
+            color: #0dcaf0;
+        }
+
+    .sidebar .nav-item:nth-child(odd) {
+        background-color: #2a2a2a;
+    }
+
+    .sidebar .nav-item:nth-child(even) {
+        background-color: #3a3a3a;
+    }
+
+    .sidebar .nav-link {
+        display: block;
+        padding: 10px 15px;
+        text-decoration: none;
+    }
+
+        .sidebar .nav-link:hover {
+            background-color: #444;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #222;
+        }
+
+    .card {
+        border: 1px solid #333;
+        background-color: #1c1c1c;
+        box-shadow: 0 0 10px rgba(13, 202, 240, 0.1);
+        font-family: 'Consolas', monospace;
+    }
+
+    .card-header {
+        background-color: #292929;
+        border-bottom: 1px solid #333;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        height: calc(100vh - 56px);
+        background-color: #1f1f1f;
+        border-right: 1px solid #333;
+        overflow-y: auto;
+        width: 200px;
+        transition: all 0.3s ease;
+        z-index: 1030;
+    }
+
+        /* Already present */
+        .sidebar.collapsed {
+            width: 0 !important;
+            overflow: hidden;
+            visibility: hidden;
+            opacity: 0;
+        }
+
+    #main-container.sidebar-collapsed {
+        margin-left: 0;
+    }
+
+
+    #main-container {
+        transition: margin-left 0.3s ease;
+        margin-left: 200px;
+    }
+
+        #main-container.sidebar-collapsed {
+            margin-left: 0;
+        }
+
+    .toggle-sidebar-btn {
+        font-size: 24px;
+        color: #fff;
+        background: rgba(13, 202, 240, 0.15);
+        border: none;
+        cursor: pointer;
+        padding: 4px 10px;
+        border-radius: 4px;
+        transition: background-color 0.3s ease;
+    }
+
+
+        .toggle-sidebar-btn:hover {
+            background: rgba(13, 202, 240, 0.3);
+        }
+
+
+    .circular-progress {
+        --progress: 0;
+        --progress-color: #0dcaf0; /* fallback */
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 1 / 1; /* keep it square */
+        border-radius: 50%;
+        background: conic-gradient(var(--progress-color) calc(var(--progress) * 1%), #333 calc(var(--progress) * 1%));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            /* hollow circle is about 70% of the container */
+            width: 70%;
+            height: 70%;
+            background-color: #1c1c1c;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .circular-progress .progress-text {
+            position: absolute;
+            font-size: clamp(1.5rem, 5vw, 2.5rem); /* responsive text size */
+            font-weight: bold;
+            z-index: 2;
+            /* color set inline */
+        }
+
+    .bg-mid-dark {
+        background-color: #292929;
+    }
+
+    .card-body {
+        flex-grow: 1;
+    }
+
+
+
+    @@media (max-width: 768px) {
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            height: calc(100vh - 56px);
+            width: 100%;
+            z-index: 1030;
+            background-color: #1f1f1f;
+            transition: transform 0.3s ease;
+            transform: translateX(-100%);
+        }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+        .toggle-sidebar-btn {
+            left: 10px !important;
+        }
+
+        #main-container {
+            margin-left: 0 !important;
+        }
+
+        .sidebar.show {
+            transform: none;
+        }
+
+        .toggle-sidebar-btn {
+            left: 210px;
+        }
+
+        main.flex-grow-1 {
+            padding-top: 64px; /* or less, depending on design */
+            padding-bottom: 40px;
+        }
+    }
+
+</style>
+
+<div class="container-fluid p-0" id="main-container">
+    <div class="row">
+        <!-- Sidebar -->
+        <ul id="sidebar" class="nav flex-column sidebar">
+            <li class="nav-item">
+                <a class="nav-link" href="/Dashboard"><span class="material-icons">dashboard</span> Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Calendar"><span class="material-icons">calendar_today</span> Calendar</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/Products"><span class="material-icons">inventory_2</span> Products</a>
+            </li>
+        </ul>
+        <!-- Main content -->
+        <main class="expanded">
+            <div class="d-flex align-items-center mb-4 gap-3">
+                <button class="toggle-sidebar-btn" onclick="toggleSidebar()">&#9776;</button>
+                <h2 class="mb-0">@Model.Company.CompanyName - Products</h2>
+            </div>
+            
+
+
+
+            <div class="d-flex justify-content-end mb-3">
+                <button type="button" class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                    + Add Product
+                </button>
+            </div>
+
+            <section id="products" class="mb-4">
+                <div class="card text-white bg-dark">
+                    <div class="card-header">All Products</div>
+                    <div class="card-body">
+                        @if (Model.Products != null && Model.Products.Any())
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Description</th>
+                                            <th>Price</th>
+                                            <th>Category</th>
+                                            <th>Sub-Category</th>
+                                            <th>Link</th>
+                                            <th>Created</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var product in Model.Products)
+                                        {
+                                            <tr class="product-row"
+                                                data-id="@product.Id"
+                                                data-name="@product.Name"
+                                                data-description="@product.Description"
+                                                data-price="@product.Price"
+                                                data-category="@product.Category"
+                                                data-subcategory="@product.SubCategory"
+                                                data-link="@product.Link"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#addProductModal">
+                                                <td>@product.Name</td>
+                                                <td>@product.Description</td>
+                                                <td>@product.Price.ToString()</td>
+                                                <td>@product.Category</td>
+                                                <td>@product.SubCategory</td>
+                                                <td>@product.Link</td>
+                                                <td>@product.CreatedOn.ToString()</td>
+                                            </tr>
+                                        }
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else
+                        {
+                            <p>No products found for this company.</p>
+                        }
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<!-- Add error box before modal body -->
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-secondary text-white">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addProductModalLabel">Add New Product</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Error Box -->
+                <div id="productErrorBox" class="alert alert-danger d-none"></div>
+
+                <form id="productForm" asp-action="AddProduct" asp-controller="Company" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="CompanyId" name="CompanyId" value="@Model.Company.CompanyId" />
+                    <input type="hidden" id="ProductId" name="Id" />
+
+                    <div class="mb-3">
+                        <label for="Name" class="form-label">Name</label>
+                        <textarea class="form-control auto-grow" id="Name" name="Name" rows="1" required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Description" class="form-label">Description</label>
+                        <textarea class="form-control auto-grow" id="Description" name="Description" rows="1"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Price" class="form-label">Price</label>
+                        <input type="text" class="form-control" id="Price" name="Price" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Category" class="form-label">Category</label>
+                        <textarea class="form-control auto-grow" id="Category" name="Category" rows="1"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="SubCategory" class="form-label">Sub-Category</label>
+                        <textarea class="form-control auto-grow" id="SubCategory" name="SubCategory" rows="1"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="Link" class="form-label">Link</label>
+                        <input type="url" class="form-control" id="Link" name="Link" />
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-light fw-bold" id="submitBtn">Add Product</button>
+                        <button type="button" class="btn btn-danger fw-bold" id="removeBtn" style="display:none;">Remove Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content" style="color: black;">
+            <div class="modal-header" style="color: black;">
+                <h5 class="modal-title" id="confirmDeleteLabel" style="color: black;">Confirm Deletion</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="color: black;"></button>
+            </div>
+            <div class="modal-body" style="color: black;">
+                Are you sure you want to remove this product?
+            </div>
+            <div class="modal-footer" style="color: black;">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" style="color: black;">Cancel</button>
+                <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn" style="color: black;">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success">
+                    <h5 class="modal-title" id="successModalLabel" style="color: black;">Success</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-black">
+                    @TempData["SuccessMessage"]
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var successModal = new bootstrap.Modal(document.getElementById('successModal'));
+        successModal.show();
+    </script>
+}
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const addProductModal = document.getElementById('addProductModal');
+
+            function toggleSidebar() {
+                const sidebar = document.getElementById("sidebar");
+                const mainContainer = document.getElementById("main-container");
+
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.toggle("show");
+                } else {
+                    sidebar.classList.toggle("collapsed");
+                    mainContainer.classList.toggle("sidebar-collapsed");
+                }
+            }
+
+            document.addEventListener('click', function (event) {
+                const sidebar = document.getElementById("sidebar");
+                const btn = document.querySelector(".toggle-sidebar-btn");
+
+                if (window.innerWidth <= 768) {
+                    if (!sidebar.contains(event.target) && !btn.contains(event.target)) {
+                        sidebar.classList.remove("show");
+                    }
+                }
+            });
+
+            // Auto-grow for textarea
+            document.addEventListener('input', function (e) {
+                if (e.target.classList.contains('auto-grow')) {
+                    e.target.style.height = 'auto';
+                    e.target.style.height = e.target.scrollHeight + 'px';
+                }
+            });
+
+            // Reset form and modal state on hide
+            addProductModal.addEventListener('hidden.bs.modal', function () {
+                const form = addProductModal.querySelector('form');
+                if (form) {
+                    form.reset();
+
+                    const textareas = form.querySelectorAll('.auto-grow');
+                    textareas.forEach(textarea => {
+                        textarea.style.height = 'auto';
+                    });
+
+                    document.getElementById('ProductId').value = '';
+                    form.action = '/Company/AddProduct';
+                    document.getElementById('addProductModalLabel').innerText = 'Add New Product';
+                    document.getElementById('submitBtn').innerText = 'Add Product';
+                }
+
+                 //HIDE and CLEAR the error box
+                const errorBox = document.getElementById('productErrorBox');
+                if (errorBox) {
+                    errorBox.classList.add('d-none');
+                    errorBox.innerHTML = '';
+                }
+
+                document.getElementById('removeBtn').style.display = 'none';
+            });
+
+            // Product row click handler
+            document.querySelectorAll('.product-row').forEach(row => {
+                row.addEventListener('click', function () {
+                    const id = this.getAttribute('data-id');
+                    const name = this.getAttribute('data-name');
+                    const desc = this.getAttribute('data-description');
+                    const price = this.getAttribute('data-price');
+                    const cat = this.getAttribute('data-category');
+                    const sub = this.getAttribute('data-subcategory');
+                    const link = this.getAttribute('data-link');
+
+                    // Populate modal form
+                    document.getElementById('ProductId').value = id;
+                    document.getElementById('Name').value = name;
+                    document.getElementById('Description').value = desc;
+                    document.getElementById('Price').value = price;
+                    document.getElementById('Category').value = cat;
+                    document.getElementById('SubCategory').value = sub;
+                    document.getElementById('Link').value = link;
+
+                    // Change form action
+                    const form = document.querySelector('#addProductModal form');
+                    form.action = '/Company/UpdateProduct';
+
+                    // Change modal title and buttons
+                    document.getElementById('addProductModalLabel').innerText = 'Update Product';
+                    document.getElementById('submitBtn').innerText = 'Update Product';
+
+                    // Show Remove button
+                    const removeBtn = document.getElementById('removeBtn');
+                    removeBtn.style.display = 'inline-block';
+
+                    // Remove button click handler
+                    removeBtn.onclick = function () {
+                        // Show Bootstrap modal instead of browser confirm
+                        const confirmModal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+                        confirmModal.show();
+
+                        // When user clicks Delete inside modal:
+                        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+                        // Remove previous click handlers to avoid duplicates
+                        confirmDeleteBtn.onclick = null;
+
+                        confirmDeleteBtn.onclick = function () {
+                            // Submit form to delete product
+                            const removeForm = document.createElement('form');
+                            removeForm.method = 'post';
+                            removeForm.action = '/Company/DeleteProduct';
+
+                            // Add anti-forgery token input
+                            const tokenInput = document.createElement('input');
+                            tokenInput.type = 'hidden';
+                            tokenInput.name = '__RequestVerificationToken';
+                            tokenInput.value = document.querySelector('input[name="__RequestVerificationToken"]').value;
+                            removeForm.appendChild(tokenInput);
+
+                            // Add product id input
+                            const idInput = document.createElement('input');
+                            idInput.type = 'hidden';
+                            idInput.name = 'Id';
+                            idInput.value = id;
+                            removeForm.appendChild(idInput);
+
+                            // Add company id input
+                            const companyIdInput = document.createElement('input');
+                            companyIdInput.type = 'hidden';
+                            companyIdInput.name = 'CompanyId';
+                            companyIdInput.value = document.getElementById('CompanyId').value; // or another source
+                            removeForm.appendChild(companyIdInput);
+
+
+                            document.body.appendChild(removeForm);
+                            removeForm.submit();
+                        };
+                    };
+
+                });
+            });
+        });
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            const mainContainer = document.getElementById("main-container");
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle("show");
+            } else {
+                sidebar.classList.toggle("collapsed");
+                mainContainer.classList.toggle("sidebar-collapsed");
+            }
+        }
+
+        document.addEventListener('click', function (event) {
+            const sidebar = document.getElementById("sidebar");
+            const btn = document.querySelector(".toggle-sidebar-btn");
+
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !btn.contains(event.target)) {
+                    sidebar.classList.remove("show");
+                }
+            }
+        });
+
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const links = document.querySelectorAll('.sidebar .nav-link');
+            const sections = document.querySelectorAll('main section');
+
+            window.addEventListener('scroll', () => {
+                let scrollPosition = window.scrollY + 80;
+                sections.forEach(section => {
+                    if (section.offsetTop <= scrollPosition && section.offsetTop + section.offsetHeight > scrollPosition) {
+                        links.forEach(link => link.classList.remove('active'));
+                        const activeLink = document.querySelector(`.sidebar .nav-link[href="#${section.id}"]`);
+                        if (activeLink) activeLink.classList.add('active');
+                    }
+                });
+            });
+
+            links.forEach(link => {
+                link.addEventListener('click', () => {
+                    links.forEach(l => l.classList.remove('active'));
+                    link.classList.add('active');
+                });
+            });
+        });
+
+        document.getElementById('productForm').addEventListener('submit', function (e) {
+            const name = document.getElementById('Name').value.trim();
+            const desc = document.getElementById('Description').value.trim();
+            const price = document.getElementById('Price').value.trim();
+            const category = document.getElementById('Category').value.trim();
+            const subCat = document.getElementById('SubCategory').value.trim();
+            const link = document.getElementById('Link').value.trim();
+
+            let errors = [];
+
+            if (!name) errors.push("Name is required.");
+            if (!desc) errors.push("Description is required.");
+            if (!category) errors.push("Category is required.");
+            if (!subCat) errors.push("Sub-category is required.");
+
+            if (!price || isNaN(parseFloat(price))) {
+                errors.push("Price must be a valid number.");
+            }
+
+            if (link) {
+                try {
+                    const url = new URL(link);
+                    if (!(url.protocol === "http:" || url.protocol === "https:")) {
+                        errors.push("Link must be a valid HTTP/HTTPS URL.");
+                    }
+                } catch {
+                    errors.push("Link must be a valid URL.");
+                }
+            }
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                const errorBox = document.getElementById('productErrorBox');
+                errorBox.innerHTML = errors.map(e => `<div>${e}</div>`).join('');
+                errorBox.classList.remove('d-none');
+
+                // Reopen modal (if needed)
+                const modalInstance = bootstrap.Modal.getOrCreateInstance(document.getElementById('addProductModal'));
+                modalInstance.show();
+
+                // Scroll to top inside modal
+                document.querySelector('#addProductModal .modal-body').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+        });
+    </script>
+}

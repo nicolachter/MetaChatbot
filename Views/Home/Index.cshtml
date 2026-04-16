@@ -1,0 +1,403 @@
+﻿@{
+    ViewData["Title"] = "Lachter Software Solutions";
+    Layout = "_Layout";
+    ViewData["ShowSidebar"] = false;
+}
+
+<style>
+    html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Roboto, sans-serif;
+        background: url('/images/homewallpaper.jpg') no-repeat center center fixed;
+        background-size: cover;
+        color: white;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: auto;
+        padding: 80px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 60px;
+    }
+
+    .hero-wrapper {
+        text-align: center;
+        padding: 60px 20px;
+        background: rgba(0, 0, 0, 0.7);
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+        .hero-wrapper h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .hero-wrapper p {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            color: #d1d5db;
+        }
+
+    .cta-buttons {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+        .cta-buttons a {
+            background: #00bfa6;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: background 0.3s ease;
+        }
+
+            .cta-buttons a:hover {
+                background: #02d6b8;
+            }
+
+    .info-wrapper, .info-band-wrapper, .carousel-wrapper {
+        background: rgba(17, 24, 39, 0.9);
+        padding: 40px 30px;
+        border-radius: 16px;
+        box-shadow: 0 5px 30px rgba(0, 0, 0, 0.4);
+        color: #cbd5e1;
+    }
+
+        .info-wrapper p {
+            text-align: center;
+            font-size: 1.15rem;
+            max-width: 900px;
+            margin: 0 auto 1.5rem;
+        }
+
+    .info-band-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+    }
+
+        .info-band-wrapper > div {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 180px;
+        }
+
+    .icon-tick::before {
+        content: "\2714";
+        color: #00BFA6;
+    }
+
+    .icon-message::before {
+        content: "\1F4AC";
+        color: #00BFA6;
+    }
+
+    .icon-sparkles::before {
+        content: "\2728";
+        color: #00BFA6;
+    }
+
+    .icon-training::before {
+        content: "\1F393";
+        color: #00BFA6;
+    }
+
+    .carousel-wrapper {
+        position: relative;
+        overflow: visible; /* Important: allow overflow for scaled center image */
+    }
+
+
+    .three-image-carousel {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: nowrap;
+        overflow: hidden;
+        user-select: none;
+    }
+
+        .three-image-carousel img {
+            width: 260px;
+            height: auto;
+            opacity: 1;
+            border-radius: 14px;
+            transform: scale(0.75); /* Shrink non-center images */
+            transition: all 0.5s ease;
+            cursor: grab;
+            z-index: 1;
+        }
+
+            .three-image-carousel img.center {
+                transform: scale(1); /* Keep center image normal size */
+                z-index: 2;
+                cursor: default;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            }
+
+
+
+    .carousel-arrows {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        display: flex;
+        justify-content: space-between;
+        transform: translateY(-50%);
+        z-index: 5;
+        padding: 0 20px;
+    }
+
+        .carousel-arrows .arrow {
+            font-size: 2.5rem;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+
+            .carousel-arrows .arrow:hover {
+                background: rgba(0, 0, 0, 0.7);
+            }
+
+    a {
+        color: #00BFA6;
+    }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    /* Mobile styles */
+    @@media (max-width: 600px) {
+        .hero-wrapper h1 {
+            font-size: 2.2rem;
+        }
+
+        .cta-buttons a {
+            width: 100%;
+            text-align: center;
+        }
+
+        .info-band-wrapper {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .three-image-carousel {
+            gap: 10px;
+            padding: 10px 0;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            /* Fix height to prevent resizing */
+            height: 200px; /* match center image height */
+            min-height: 200px; /* prevent collapsing */
+            box-sizing: border-box;
+        }
+
+            .three-image-carousel img {
+                width: auto;
+                height: 200px; /* normal height for center */
+                flex-shrink: 0;
+                scroll-snap-align: center;
+                opacity: 1;
+                transform: scale(1);
+                transition: all 0.5s ease;
+            }
+
+                .three-image-carousel img:not(.center) {
+                    height: 160px;
+                    opacity: 0.6;
+                    transform: scale(0.9);
+                }
+    }
+
+</style>
+
+<div class="container" role="main">
+    <div class="hero-wrapper" role="region" aria-labelledby="hero-heading">
+        <h1 id="hero-heading">Lachter Software Solutions</h1>
+        <p>
+            Empowering your business with cutting-edge chatbot technology for WhatsApp, Instagram, TikTok, and Facebook.
+            Scale smarter, respond faster, and engage better.
+        </p>
+
+        <div class="cta-buttons">
+            <a href="https://www.facebook.com/nicolaschter/" target="_blank" rel="noopener noreferrer">Meet the Founder</a>
+            <a href="tel:+972548937937">Call Us: +972-54-893-7937</a>
+        </div>
+    </div>
+    <div class="info-wrapper" role="region" aria-label="Company info">
+        <p>
+            Founded by <a href="https://www.facebook.com/nicolaschter/" target="_blank" rel="noopener noreferrer">Nicolas Lachter</a>,
+            we specialize in building intelligent communication bots designed to transform customer engagement.
+            Our solutions automate support, personalize experiences, and streamline communication across leading social platforms.
+        </p>
+        <p>
+            Stay tuned for updates. Connect via our
+            <a href="https://www.facebook.com/profile.php?id=61575719415107" target="_blank" rel="noopener noreferrer">Facebook page</a> or call us anytime at
+            <a href="tel:+972548937937">054-893-7937</a>. We’re available 24/7 to assist both Israeli and international clients.
+        </p>
+    </div>
+    <div class="info-band-wrapper" role="region" aria-label="Key features">
+        <div class="icon-tick">Instant AI chatbot setup</div>
+        <div class="icon-message">Multichannel communication</div>
+        <div class="icon-sparkles">AI-generated replies</div>
+        <div class="icon-training">Advanced AI training</div>
+    </div>
+
+    <div class="carousel-wrapper" aria-label="Screenshot carousel">
+        <div class="carousel-arrows">
+            <span class="arrow left">&#9664;</span>
+            <span class="arrow right">&#9654;</span>
+        </div>
+        <div class="three-image-carousel">
+            <img src="@Url.Content("~/images/sh1.jpg")" alt="Screenshot 1" />
+            <img src="@Url.Content("~/images/sh2.jpg")" alt="Screenshot 2" />
+            <img src="@Url.Content("~/images/sh3.jpg")" alt="Screenshot 3" />
+        </div>
+    </div>
+
+
+
+
+
+
+
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const wrapper = document.querySelector('.carousel-wrapper');
+            const carousel = document.querySelector('.three-image-carousel');
+            let images = Array.from(carousel.querySelectorAll('img'));
+            let intervalId;
+
+            function rotateImagesRight() {
+                const first = carousel.querySelector('img:first-child');
+                carousel.appendChild(first);
+                updateCarousel();
+            }
+
+            function rotateImagesLeft() {
+                const last = carousel.querySelector('img:last-child');
+                carousel.insertBefore(last, carousel.firstChild);
+                updateCarousel();
+            }
+
+            function updateCarousel() {
+                images = Array.from(carousel.querySelectorAll('img'));
+                images.forEach(img => img.classList.remove('center'));
+                if (images[1]) images[1].classList.add('center');
+            }
+
+            function startRotation() {
+                intervalId = setInterval(rotateImagesRight, 4000);
+            }
+
+            function stopRotation() {
+                clearInterval(intervalId);
+            }
+
+            function restartRotationTimer() {
+                stopRotation();
+                startRotation();
+            }
+
+            // Initial setup
+            updateCarousel();
+            startRotation();
+
+            wrapper.addEventListener("mouseenter", stopRotation);
+            wrapper.addEventListener("mouseleave", startRotation);
+
+            // Handle click anywhere inside wrapper
+            wrapper.addEventListener("click", (e) => {
+                rotateImagesRight();
+                restartRotationTimer();
+            });
+
+            // Drag logic
+            let startX = 0;
+            let dragging = false;
+            let dragDistance = 0;
+
+            wrapper.addEventListener('mousedown', (e) => {
+                dragging = true;
+                startX = e.clientX;
+                dragDistance = 0;
+                wrapper.style.cursor = 'grabbing';
+                stopRotation();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                dragDistance = e.clientX - startX;
+            });
+
+            document.addEventListener('mouseup', (e) => {
+                if (!dragging) return;
+                dragging = false;
+                wrapper.style.cursor = 'grab';
+                if (Math.abs(dragDistance) > 30) {
+                    dragDistance < 0 ? rotateImagesRight() : rotateImagesLeft();
+                }
+                restartRotationTimer();
+            });
+
+            // Touch support
+            wrapper.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                startX = e.touches[0].clientX;
+                dragDistance = 0;
+                stopRotation();
+            });
+
+            wrapper.addEventListener('touchmove', (e) => {
+                if (e.touches.length !== 1) return;
+                dragDistance = e.touches[0].clientX - startX;
+            });
+
+            wrapper.addEventListener('touchend', () => {
+                if (Math.abs(dragDistance) > 30) {
+                    dragDistance < 0 ? rotateImagesRight() : rotateImagesLeft();
+                } else {
+                    // Tap detection (short touch, no drag)
+                    rotateImagesRight();
+                }
+                restartRotationTimer();
+            });
+        });
+    </script>
+}
+
+
+
+
+
+
+

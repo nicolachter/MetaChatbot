@@ -1,0 +1,20 @@
+﻿@model List<dynamic>
+@{
+    ViewData["Title"] = "Available Time Slots";
+}
+
+<h2>Available Time Slots</h2>
+
+@if (!Model.Any())
+{
+    <p>No available slots found. Please try again later.</p>
+}
+else
+{
+    <ul>
+        @foreach (var slot in Model)
+        {
+            <li>@slot.Start.ToString("dddd, MMM d, HH:mm") - @slot.End.ToString("HH:mm")</li>
+        }
+    </ul>
+}

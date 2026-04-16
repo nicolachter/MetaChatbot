@@ -1,0 +1,383 @@
+@model MetaChatbot.Models.Company
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Company Dashboard";
+}
+
+
+
+
+<style>
+    html {
+        scroll-behavior: smooth;
+        background-color: #121212;
+        color: #e0e0e0;
+        scroll-padding-top: 50px;
+    }
+
+    .nav-link {
+        color: #bbb;
+        transition: color 0.2s ease;
+    }
+
+        .nav-link:hover {
+            color: #0dcaf0;
+        }
+
+        .nav-link.active {
+            font-weight: bold;
+            color: #0dcaf0;
+        }
+
+    .sidebar .nav-item:nth-child(odd) {
+        background-color: #2a2a2a;
+    }
+
+    .sidebar .nav-item:nth-child(even) {
+        background-color: #3a3a3a;
+    }
+
+    .sidebar .nav-link {
+        display: block;
+        padding: 10px 15px;
+        text-decoration: none;
+    }
+
+        .sidebar .nav-link:hover {
+            background-color: #444;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #222;
+        }
+
+    .card {
+        border: 1px solid #333;
+        background-color: #1c1c1c;
+        box-shadow: 0 0 10px rgba(13, 202, 240, 0.1);
+        font-family: 'Consolas', monospace;
+    }
+
+    .card-header {
+        background-color: #292929;
+        border-bottom: 1px solid #333;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: 56px;
+        left: 0;
+        height: calc(100vh - 56px);
+        background-color: #1f1f1f;
+        border-right: 1px solid #333;
+        overflow-y: auto;
+        width: 200px;
+        transition: all 0.3s ease;
+        z-index: 1030;
+    }
+
+        /* Already present */
+        .sidebar.collapsed {
+            width: 0 !important;
+            overflow: hidden;
+            visibility: hidden;
+            opacity: 0;
+        }
+
+    #main-container.sidebar-collapsed {
+        margin-left: 0;
+    }
+
+
+    #main-container {
+        transition: margin-left 0.3s ease;
+        margin-left: 200px;
+    }
+
+        #main-container.sidebar-collapsed {
+            margin-left: 0;
+        }
+
+    .toggle-sidebar-btn {
+        font-size: 24px;
+        color: #fff;
+        background: rgba(13, 202, 240, 0.15);
+        border: none;
+        cursor: pointer;
+        padding: 4px 10px;
+        border-radius: 4px;
+        transition: background-color 0.3s ease;
+    }
+
+
+        .toggle-sidebar-btn:hover {
+            background: rgba(13, 202, 240, 0.3);
+        }
+
+
+    .circular-progress {
+        --progress: 0;
+        --progress-color: #0dcaf0; /* fallback */
+        position: relative;
+        width: 100%;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        aspect-ratio: 1 / 1; /* keep it square */
+        border-radius: 50%;
+        background: conic-gradient(var(--progress-color) calc(var(--progress) * 1%), #333 calc(var(--progress) * 1%));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .circular-progress::before {
+            content: "";
+            position: absolute;
+            /* hollow circle is about 70% of the container */
+            width: 70%;
+            height: 70%;
+            background-color: #1c1c1c;
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .circular-progress .progress-text {
+            position: absolute;
+            font-size: clamp(1.5rem, 5vw, 2.5rem); /* responsive text size */
+            font-weight: bold;
+            z-index: 2;
+            /* color set inline */
+        }
+
+    .bg-mid-dark {
+        background-color: #292929;
+    }
+
+    .card-body {
+        flex-grow: 1;
+    }
+
+
+
+    @@media (max-width: 768px) {
+        .sidebar {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            height: calc(100vh - 56px);
+            width: 100%;
+            z-index: 1030;
+            background-color: #1f1f1f;
+            transition: transform 0.3s ease;
+            transform: translateX(-100%);
+        }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+        .toggle-sidebar-btn {
+            left: 10px !important;
+        }
+
+        #main-container {
+            margin-left: 0 !important;
+        }
+
+        .sidebar.show {
+            transform: none;
+        }
+
+        .toggle-sidebar-btn {
+            left: 210px;
+        }
+
+        main.flex-grow-1 {
+            padding-top: 64px; /* or less, depending on design */
+            padding-bottom: 40px;
+        }
+    }
+
+}
+
+
+</style>
+
+<div class="container-fluid p-0" id="main-container">
+
+
+    <div class="row">
+        <ul id="sidebar" class="nav flex-column sidebar">
+            <li class="nav-item">
+                <a class="nav-link" href="/Dashboard">
+                    <span class="material-icons">dashboard</span> Dashboard
+                </a>
+            </li>
+            
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Calendar">
+                    <span class="material-icons">calendar_today</span> Calendar
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/Products">
+                    <span class="material-icons">inventory_2</span> Products
+                </a>
+            </li>
+        </ul>
+    </div>
+
+
+
+
+        <!-- Main content -->
+        <main class="expanded">
+
+            <div class="d-flex align-items-center mb-4 gap-3">
+                <button class="toggle-sidebar-btn" onclick="toggleSidebar()">&#9776;</button>
+                <h2 class="mb-0">@Model.CompanyName - Dashboard</h2>
+            </div>
+
+
+            @{
+                var usagePercent = Model.UserMessagesBought > 0
+                ? Math.Min((int)((Model.TotalUserMessages / (double)Model.UserMessagesBought) * 100), 100)
+                : 0;
+
+                string usageColor;
+                if (usagePercent <= 70)
+                {
+                    usageColor = "#28a745"; // green
+                }
+                else if (usagePercent <= 90)
+                {
+                    usageColor = "#ffc107"; // yellow
+                }
+                else
+                {
+                    usageColor = "#dc3545"; // red
+                }
+            }
+
+            <div class="row mb-4 align-items-stretch">
+                <!-- Left Column -->
+                <div class="col-md-8 d-flex flex-column gap-3">
+                    <section id="contact-info" class="flex-fill">
+                        <div class="card text-white bg-dark h-100">
+                            <div class="card-header">Contact Info</div>
+                            <div class="card-body">
+                                <p><strong>Email:</strong> @Model.Email</p>
+                                <p><strong>Phone Number:</strong> @Model.PhoneNumber</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section id="platform-ids" class="flex-fill">
+                        <div class="card text-white bg-mid-dark h-100">
+                            <div class="card-header">Platform IDs</div>
+                            <div class="card-body">
+                                <p><strong>WhatsApp Account ID:</strong> @Model.WhatsAppAccountID</p>
+                                <p><strong>Facebook Page ID:</strong> @Model.FacebookPageId</p>
+                                <p><strong>Instagram Account ID:</strong> @Model.InstagramAccountId</p>
+                                <p><strong>WhatsApp Phone Number ID:</strong> @Model.WhatsappPhoneNumberId</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-md-4 d-flex align-items-stretch">
+                    <div class="card text-white bg-dark text-center h-100 w-100 d-flex flex-column">
+                        <div class="card-header">Message Usage</div>
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center flex-fill">
+
+                            <div class="circular-progress mb-3"
+                                 style="--progress:@usagePercent; --progress-color:@usageColor;">
+                                <div class="progress-text" style="color:@usageColor;">@usagePercent%</div>
+                            </div>
+
+                            <p><strong>@Model.TotalUserMessages</strong> / <strong>@Model.UserMessagesBought</strong> Messages</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <section id="ai-config" class="mb-4">
+                <div class="card text-white bg-dark">
+                    <div class="card-header">AI Configuration</div>
+                    <div class="card-body">
+                        <p><strong>AI Model:</strong> @Model.AIModel</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="misc-settings" class="mb-4">
+                <div class="card text-white bg-mid-dark">
+                    <div class="card-header">Other Settings</div>
+                    <div class="card-body">
+                        <p><strong>Turn AI On Command:</strong> @Model.TurnAIOnCommand</p>
+                        <p><strong>Customer Service Response:</strong> @Model.CustomerServiceRequestResponce</p>
+                        <p><strong>Human Request Response:</strong> @Model.HumanRequestResponce</p>
+                        <p><strong>Bot Names:</strong> @string.Join(", ", Model.BotNamesList ?? new List<string>())</p>
+                        <p><strong>Is Active:</strong> @Model.IsActive</p>
+                        <p><strong>Total Messages:</strong> @Model.TotalUserMessages</p>
+                        <p><strong>Created On:</strong> @Model.CreatedOn.ToString("u")</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const mainContainer = document.getElementById("main-container");
+
+        if (window.innerWidth <= 768) {
+            sidebar.classList.toggle("show");
+        } else {
+            sidebar.classList.toggle("collapsed");
+            mainContainer.classList.toggle("sidebar-collapsed");
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        const sidebar = document.getElementById("sidebar");
+        const btn = document.querySelector(".toggle-sidebar-btn");
+
+        if (window.innerWidth <= 768) {
+            if (!sidebar.contains(event.target) && !btn.contains(event.target)) {
+                sidebar.classList.remove("show");
+            }
+        }
+    });
+
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const links = document.querySelectorAll('.sidebar .nav-link');
+        const sections = document.querySelectorAll('main section');
+
+        window.addEventListener('scroll', () => {
+            let scrollPosition = window.scrollY + 80;
+            sections.forEach(section => {
+                if (section.offsetTop <= scrollPosition && section.offsetTop + section.offsetHeight > scrollPosition) {
+                    links.forEach(link => link.classList.remove('active'));
+                    const activeLink = document.querySelector(`.sidebar .nav-link[href="#${section.id}"]`);
+                    if (activeLink) activeLink.classList.add('active');
+                }
+            });
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                links.forEach(l => l.classList.remove('active'));
+                link.classList.add('active');
+            });
+        });
+    });
+</script>
